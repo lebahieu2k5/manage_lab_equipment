@@ -1,0 +1,15 @@
+name: qlcsvc-lab
+
+services:
+  sqlite:
+    build:
+      context: .
+    image: qlcsvc-sqlite:latest
+    container_name: qlcsvc-sqlite
+    working_dir: /work
+    user: "${LOCAL_UID:-1000}:${LOCAL_GID:-1000}"
+    volumes:
+      - ./:/work
+    stdin_open: true
+    tty: true
+    command: ["sleep", "infinity"]
