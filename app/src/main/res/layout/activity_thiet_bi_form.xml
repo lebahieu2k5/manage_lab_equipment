@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:importantForAutofill="noExcludeDescendants"
+    android:fillViewport="true">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/them_thiet_bi"
+            android:textSize="24sp"
+            android:textStyle="bold" />
+        <EditText
+            android:id="@+id/ma"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
+            android:hint="@string/ma_thiet_bi"
+            android:inputType="textCapCharacters" />
+        <EditText
+            android:id="@+id/ten"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
+            android:hint="@string/ten_thiet_bi"
+            android:inputType="textCapSentences" />
+        <TextView
+            android:labelFor="@id/danhMuc"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/danh_muc" />
+        <Spinner
+            android:id="@+id/danhMuc"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:prompt="@string/danh_muc" />
+        <TextView
+            android:labelFor="@id/phong"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/phong_lab" />
+        <Spinner
+            android:id="@+id/phong"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:prompt="@string/phong_lab" />
+        <EditText
+            android:id="@+id/soLuong"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
+            android:hint="@string/so_luong"
+            android:inputType="number" />
+        <EditText
+            android:id="@+id/donVi"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
+            android:hint="@string/don_vi"
+            android:inputType="textCapSentences" />
+        <EditText
+            android:id="@+id/hang"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
+            android:hint="@string/hang"
+            android:inputType="textCapSentences" />
+        <EditText
+            android:id="@+id/model"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
+            android:hint="@string/model"
+            android:inputType="text" />
+        <EditText
+            android:id="@+id/ngayMua"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
+            android:hint="@string/ngay_mua"
+            android:inputType="date" />
+        <EditText
+            android:id="@+id/giaMua"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
+            android:hint="@string/gia_mua"
+            android:inputType="number" />
+        <EditText
+            android:id="@+id/baoHanh"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
+            android:hint="@string/bao_hanh"
+            android:inputType="date" />
+        <TextView
+            android:labelFor="@id/trangThai"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/trang_thai" />
+        <Spinner
+            android:id="@+id/trangThai"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:prompt="@string/trang_thai" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+            <Button
+                android:id="@+id/quayLai"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="wrap_content"
+                android:text="@string/quay_lai" />
+            <Button
+                android:id="@+id/luu"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="wrap_content"
+                android:text="@string/luu" />
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>
