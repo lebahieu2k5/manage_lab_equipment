@@ -10,6 +10,7 @@
         android:orientation="vertical"
         android:padding="16dp">
         <TextView
+            android:id="@+id/tieuDe"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/them_thiet_bi"
@@ -99,6 +100,7 @@
             android:hint="@string/bao_hanh"
             android:inputType="date" />
         <TextView
+            android:id="@+id/nhanTrangThai"
             android:labelFor="@id/trangThai"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

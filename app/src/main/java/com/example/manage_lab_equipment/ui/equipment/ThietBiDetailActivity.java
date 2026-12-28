@@ -1,5 +1,6 @@
 package com.example.manage_lab_equipment.ui.equipment;
 
+import android.content.Intent;
 import android.database.sqlite.SQLiteException;
 import android.os.Bundle;
 import android.view.View;
@@ -29,6 +30,11 @@ public class ThietBiDetailActivity extends AppCompatActivity {
         binding = ActivityThietBiDetailBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
         binding.quayLai.setOnClickListener(v -> finish());
+        binding.sua.setOnClickListener(v -> {
+            Intent intent = new Intent(this, ThietBiFormActivity.class);
+            intent.putExtra(EXTRA_THIET_BI_ID, id);
+            startActivity(intent);
+        });
     }
 
     @Override
@@ -54,6 +60,7 @@ public class ThietBiDetailActivity extends AppCompatActivity {
                 thietBi.soLuongTong(), thietBi.soLuongKhaDung(), coGiaTri(thietBi.donVi()),
                 coGiaTri(thietBi.hang()), coGiaTri(thietBi.model()), coGiaTri(thietBi.ngayMua()),
                 giaMua, coGiaTri(thietBi.baoHanh())));
+        binding.sua.setVisibility(taiKhoan.coQuyenGhi() ? View.VISIBLE : View.GONE);
         binding.xoa.setVisibility(taiKhoan.coQuyenGhi() ? View.VISIBLE : View.GONE);
         binding.xoa.setOnClickListener(v -> new AlertDialog.Builder(this)
                 .setTitle(R.string.xoa_thiet_bi)

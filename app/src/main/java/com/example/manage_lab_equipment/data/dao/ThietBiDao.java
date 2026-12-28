@@ -2,6 +2,7 @@ package com.example.manage_lab_equipment.data.dao;
 
 import android.content.ContentValues;
 import android.database.Cursor;
+import android.database.DatabaseUtils;
 import android.database.sqlite.SQLiteDatabase;
 
 import com.example.manage_lab_equipment.data.DatabaseHelper;
@@ -78,6 +79,19 @@ public final class ThietBiDao {
 
     public long them(SQLiteDatabase db, ContentValues values) {
         return db.insertOrThrow("thiet_bi", null, values);
+    }
+
+    public boolean capNhat(SQLiteDatabase db, long id, ContentValues values) {
+        return db.update("thiet_bi", values, "id = ? AND deleted_at IS NULL",
+                new String[]{Long.toString(id)}) == 1;
+    }
+
+    public long soLuongDangMuon(SQLiteDatabase db, long id) {
+        return DatabaseUtils.longForQuery(db, """
+                SELECT COALESCE(SUM(ct.so_luong), 0) FROM phieu_muon_chi_tiet ct
+                JOIN phieu_muon pm ON pm.id = ct.phieu_muon_id
+                WHERE ct.thiet_bi_id = ? AND pm.deleted_at IS NULL AND pm.trang_thai = 'dang_muon'
+                """, new String[]{Long.toString(id)});
     }
 
     public boolean xoaMem(SQLiteDatabase db, long id, String thoiGian) {

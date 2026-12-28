@@ -3,6 +3,8 @@ package com.example.manage_lab_equipment.service;
 import android.content.ContentValues;
 import android.content.Context;
 import android.database.sqlite.SQLiteDatabase;
+import android.database.sqlite.SQLiteException;
+import android.util.Log;
 
 import com.example.manage_lab_equipment.data.DatabaseHelper;
 import com.example.manage_lab_equipment.data.dao.ThietBiDao;
@@ -11,7 +13,13 @@ import com.example.manage_lab_equipment.util.ThoiGian;
 
 import org.json.JSONObject;
 
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Objects;
+
 public final class ThietBiService {
+    public enum KetQuaSua { DA_LUU, KHONG_TIM_THAY, SO_LUONG_QUA_THAP }
+
     private final DatabaseHelper helper;
     private final AuthService auth;
     private final ThietBiDao dao;
@@ -30,20 +38,9 @@ public final class ThietBiService {
         try {
             long nguoiDungId = kiemTraQuyen();
             String thoiGian = ThoiGian.hienTai();
-            ContentValues values = new ContentValues();
-            values.put("ma_thiet_bi", ma);
-            values.put("ten", ten);
-            values.put("danh_muc_id", danhMucId);
-            values.put("phong_id", phongId);
-            values.put("don_vi", donVi);
-            values.put("so_luong_tong", soLuong);
+            ContentValues values = duLieu(ma, ten, danhMucId, phongId, donVi, soLuong,
+                    hang, model, ngayMua, giaMua, baoHanh, trangThai);
             values.put("so_luong_kha_dung", soLuong);
-            values.put("hang_san_xuat", hang);
-            values.put("model", model);
-            values.put("ngay_mua", ngayMua);
-            values.put("gia_mua", giaMua);
-            values.put("han_bao_hanh", baoHanh);
-            values.put("trang_thai", trangThai);
             values.put("created_at", thoiGian);
             values.put("updated_at", thoiGian);
             long id = dao.them(db, values);
@@ -53,6 +50,87 @@ public final class ThietBiService {
         } finally {
             db.endTransaction();
         }
+    }
+
+    public KetQuaSua sua(long id, String ma, String ten, long danhMucId, long phongId, String donVi,
+                         int soLuong, String hang, String model, String ngayMua, Long giaMua,
+                         String baoHanh, String trangThai) {
+        SQLiteDatabase db = helper.getWritableDatabase();
+        db.beginTransaction();
+        try {
+            long nguoiDungId = kiemTraQuyen();
+            ThietBi thietBi = dao.timTheoId(id);
+            if (thietBi == null) {
+                return KetQuaSua.KHONG_TIM_THAY;
+            }
+            int soLuongKhaDung = thietBi.soLuongKhaDung();
+            if (soLuong != thietBi.soLuongTong()) {
+                long soLuongKhongKhaDung = Math.max(thietBi.soLuongTong() - soLuongKhaDung,
+                        dao.soLuongDangMuon(db, id));
+                if (soLuong < soLuongKhongKhaDung) {
+                    return KetQuaSua.SO_LUONG_QUA_THAP;
+                }
+                soLuongKhaDung = (int) (soLuong - soLuongKhongKhaDung);
+            }
+
+            ContentValues cu = duLieu(thietBi.ma(), thietBi.ten(), thietBi.danhMucId(), thietBi.phongId(),
+                    thietBi.donVi(), thietBi.soLuongTong(), thietBi.hang(), thietBi.model(),
+                    thietBi.ngayMua(), thietBi.giaMua(), thietBi.baoHanh(), thietBi.trangThai());
+            cu.put("so_luong_kha_dung", thietBi.soLuongKhaDung());
+            ContentValues moi = duLieu(ma, ten, danhMucId, phongId, donVi, soLuong,
+                    hang, model, ngayMua, giaMua, baoHanh, trangThai);
+            moi.put("so_luong_kha_dung", soLuongKhaDung);
+
+            Map<String, Object> truoc = new HashMap<>();
+            Map<String, Object> sau = new HashMap<>();
+            for (Map.Entry<String, Object> truong : cu.valueSet()) {
+                String cot = truong.getKey();
+                Object giaTriCu = truong.getValue();
+                Object giaTriMoi = moi.get(cot);
+                if (Objects.equals(giaTriCu, giaTriMoi) || (giaTriCu == null && "".equals(giaTriMoi))) {
+                    moi.remove(cot);
+                } else {
+                    truoc.put(cot, giaTriCu == null ? JSONObject.NULL : giaTriCu);
+                    sau.put(cot, giaTriMoi == null ? JSONObject.NULL : giaTriMoi);
+                }
+            }
+            if (moi.size() > 0) {
+                String thoiGian = ThoiGian.hienTai();
+                moi.put("updated_at", thoiGian);
+                if (!dao.capNhat(db, id, moi)) {
+                    return KetQuaSua.KHONG_TIM_THAY;
+                }
+                try {
+                    NhatKyService.ghi(db, nguoiDungId, "thiet_bi.sua", id,
+                            new JSONObject(truoc).toString(), new JSONObject(sau).toString(), thoiGian);
+                } catch (SQLiteException e) {
+                    Log.e("ThietBiService", "Không thể ghi nhật ký sửa thiết bị", e);
+                }
+            }
+            db.setTransactionSuccessful();
+            return KetQuaSua.DA_LUU;
+        } finally {
+            db.endTransaction();
+        }
+    }
+
+    private ContentValues duLieu(String ma, String ten, long danhMucId, long phongId, String donVi,
+                                int soLuong, String hang, String model, String ngayMua, Long giaMua,
+                                String baoHanh, String trangThai) {
+        ContentValues values = new ContentValues();
+        values.put("ma_thiet_bi", ma);
+        values.put("ten", ten);
+        values.put("danh_muc_id", danhMucId);
+        values.put("phong_id", phongId);
+        values.put("don_vi", donVi);
+        values.put("so_luong_tong", soLuong);
+        values.put("hang_san_xuat", hang);
+        values.put("model", model);
+        values.put("ngay_mua", ngayMua);
+        values.put("gia_mua", giaMua);
+        values.put("han_bao_hanh", baoHanh);
+        values.put("trang_thai", trangThai);
+        return values;
     }
 
     public boolean xoa(long id) {
