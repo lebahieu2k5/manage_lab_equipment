@@ -39,6 +39,13 @@
                 android:layout_height="wrap_content"
                 android:text="@string/quay_lai" />
             <Button
+                android:id="@+id/sua"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="wrap_content"
+                android:text="@string/sua"
+                android:visibility="gone" />
+            <Button
                 android:id="@+id/xoa"
                 android:layout_width="0dp"
                 android:layout_weight="1"

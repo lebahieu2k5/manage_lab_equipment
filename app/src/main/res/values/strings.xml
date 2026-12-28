@@ -21,6 +21,8 @@
     <string name="xoa_loc">Xóa bộ lọc</string>
     <string name="dang_xuat">Đăng xuất</string>
     <string name="them_thiet_bi">Thêm thiết bị</string>
+    <string name="sua_thiet_bi">Sửa thiết bị</string>
+    <string name="sua">Sửa</string>
     <string name="chi_tiet">Chi tiết thiết bị</string>
     <string name="ma_thiet_bi">Mã thiết bị</string>
     <string name="ten_thiet_bi">Tên thiết bị</string>
@@ -34,6 +36,7 @@
     <string name="gia_mua">Giá mua (đồng)</string>
     <string name="bao_hanh">Hạn bảo hành (yyyy-MM-dd)</string>
     <string name="trang_thai">Trạng thái ban đầu</string>
+    <string name="trang_thai_hien_tai">Trạng thái</string>
     <string name="quay_lai">Quay lại</string>
     <string name="luu">Lưu</string>
     <string name="huy">Hủy</string>
@@ -46,6 +49,7 @@
     <string name="chua_nhap">Chưa nhập</string>
     <string name="bat_buoc">Vui lòng nhập thông tin này.</string>
     <string name="so_nguyen_khong_am">Nhập số nguyên từ 0 trở lên trong phạm vi cho phép.</string>
+    <string name="so_luong_duoi_muc_dang_muon">Số lượng tổng không được thấp hơn số lượng đang mượn hoặc không khả dụng.</string>
     <string name="ma_da_ton_tai">Mã thiết bị đã tồn tại.</string>
     <string name="ngay_mua_tuong_lai">Ngày mua không được sau ngày hôm nay.</string>
     <string name="ngay_khong_hop_le">Nhập ngày hợp lệ theo mẫu yyyy-MM-dd.</string>
