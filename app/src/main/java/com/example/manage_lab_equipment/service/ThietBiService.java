@@ -3,8 +3,6 @@ package com.example.manage_lab_equipment.service;
 import android.content.ContentValues;
 import android.content.Context;
 import android.database.sqlite.SQLiteDatabase;
-import android.database.sqlite.SQLiteException;
-import android.util.Log;
 
 import com.example.manage_lab_equipment.data.DatabaseHelper;
 import com.example.manage_lab_equipment.data.dao.ThietBiDao;
@@ -19,6 +17,21 @@ import java.util.Objects;
 
 public final class ThietBiService {
     public enum KetQuaSua { DA_LUU, KHONG_TIM_THAY, SO_LUONG_QUA_THAP }
+
+    public static final class LoiLuaChon extends IllegalArgumentException {
+        public enum LyDo { TRUNG_MA, DANH_MUC_KHONG_CON_DUNG, PHONG_KHONG_CON_DUNG }
+
+        private final LyDo lyDo;
+
+        private LoiLuaChon(LyDo lyDo) {
+            super(lyDo.name());
+            this.lyDo = lyDo;
+        }
+
+        public LyDo lyDo() {
+            return lyDo;
+        }
+    }
 
     private final DatabaseHelper helper;
     private final AuthService auth;
@@ -37,6 +50,7 @@ public final class ThietBiService {
         db.beginTransaction();
         try {
             long nguoiDungId = kiemTraQuyen();
+            kiemTraLuaChon(db, null, ma, danhMucId, phongId);
             String thoiGian = ThoiGian.hienTai();
             ContentValues values = duLieu(ma, ten, danhMucId, phongId, donVi, soLuong,
                     hang, model, ngayMua, giaMua, baoHanh, trangThai);
@@ -63,6 +77,7 @@ public final class ThietBiService {
             if (thietBi == null) {
                 return KetQuaSua.KHONG_TIM_THAY;
             }
+            kiemTraLuaChon(db, thietBi, ma, danhMucId, phongId);
             int soLuongKhaDung = thietBi.soLuongKhaDung();
             if (soLuong != thietBi.soLuongTong()) {
                 long soLuongKhongKhaDung = Math.max(thietBi.soLuongTong() - soLuongKhaDung,
@@ -100,17 +115,25 @@ public final class ThietBiService {
                 if (!dao.capNhat(db, id, moi)) {
                     return KetQuaSua.KHONG_TIM_THAY;
                 }
-                try {
-                    NhatKyService.ghi(db, nguoiDungId, "thiet_bi.sua", id,
-                            new JSONObject(truoc).toString(), new JSONObject(sau).toString(), thoiGian);
-                } catch (SQLiteException e) {
-                    Log.e("ThietBiService", "Không thể ghi nhật ký sửa thiết bị", e);
-                }
+                NhatKyService.ghi(db, nguoiDungId, "thiet_bi.sua", id,
+                        new JSONObject(truoc).toString(), new JSONObject(sau).toString(), thoiGian);
             }
             db.setTransactionSuccessful();
             return KetQuaSua.DA_LUU;
         } finally {
             db.endTransaction();
+        }
+    }
+
+    private void kiemTraLuaChon(SQLiteDatabase db, ThietBi hienTai, String ma, long danhMucId, long phongId) {
+        if ((hienTai == null || !hienTai.ma().equals(ma)) && dao.trungMa(db, ma)) {
+            throw new LoiLuaChon(LoiLuaChon.LyDo.TRUNG_MA);
+        }
+        if ((hienTai == null || hienTai.danhMucId() != danhMucId) && !dao.danhMucConDung(db, danhMucId)) {
+            throw new LoiLuaChon(LoiLuaChon.LyDo.DANH_MUC_KHONG_CON_DUNG);
+        }
+        if ((hienTai == null || hienTai.phongId() != phongId) && !dao.phongConDung(db, phongId)) {
+            throw new LoiLuaChon(LoiLuaChon.LyDo.PHONG_KHONG_CON_DUNG);
         }
     }
 

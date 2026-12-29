@@ -2,6 +2,8 @@ package com.example.manage_lab_equipment.service;
 
 import android.content.ContentValues;
 import android.database.sqlite.SQLiteDatabase;
+import android.database.sqlite.SQLiteException;
+import android.util.Log;
 
 final class NhatKyService {
     private NhatKyService() {
@@ -19,6 +21,10 @@ final class NhatKyService {
         values.put("thoi_gian", thoiGian);
         values.put("created_at", thoiGian);
         values.put("updated_at", thoiGian);
-        db.insertOrThrow("nhat_ky_thao_tac", null, values);
+        try {
+            db.insertOrThrow("nhat_ky_thao_tac", null, values);
+        } catch (SQLiteException e) {
+            Log.e("NhatKyService", "Không thể ghi nhật ký cho " + hanhDong, e);
+        }
     }
 }

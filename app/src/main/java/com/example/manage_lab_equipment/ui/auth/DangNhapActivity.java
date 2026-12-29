@@ -1,8 +1,10 @@
 package com.example.manage_lab_equipment.ui.auth;
 
 import android.content.Intent;
+import android.database.sqlite.SQLiteException;
 import android.os.Bundle;
 import android.view.View;
+import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -42,8 +44,13 @@ public class DangNhapActivity extends AppCompatActivity {
             binding.matKhau.setError(getString(R.string.bat_buoc));
             return;
         }
-        if (!auth.dangNhap(ten, matKhau)) {
-            binding.matKhau.setError(getString(R.string.sai_dang_nhap));
+        try {
+            if (!auth.dangNhap(ten, matKhau)) {
+                binding.matKhau.setError(getString(R.string.sai_dang_nhap));
+                return;
+            }
+        } catch (SQLiteException e) {
+            Toast.makeText(this, R.string.loi_tai_du_lieu, Toast.LENGTH_LONG).show();
             return;
         }
         binding.matKhau.setText("");
@@ -60,15 +67,26 @@ public class DangNhapActivity extends AppCompatActivity {
             binding.xacNhanMatKhau.setError(getString(R.string.mat_khau_khong_khop));
             return;
         }
-        if (!auth.doiMatKhauLanDau(moi)) {
-            binding.matKhauMoi.setError(getString(R.string.mat_khau_moi_khac));
+        try {
+            if (!auth.doiMatKhauLanDau(moi)) {
+                binding.matKhauMoi.setError(getString(R.string.mat_khau_moi_khac));
+                return;
+            }
+        } catch (SQLiteException e) {
+            Toast.makeText(this, R.string.loi_luu_du_lieu, Toast.LENGTH_LONG).show();
             return;
         }
         hienThiPhien();
     }
 
     private void hienThiPhien() {
-        AuthService.TaiKhoan taiKhoan = auth.phienHienTai();
+        AuthService.TaiKhoan taiKhoan;
+        try {
+            taiKhoan = auth.phienHienTai();
+        } catch (SQLiteException e) {
+            Toast.makeText(this, R.string.loi_tai_du_lieu, Toast.LENGTH_LONG).show();
+            return;
+        }
         if (taiKhoan != null && !taiKhoan.doiMatKhau()) {
             startActivity(new Intent(this, MainActivity.class));
             finish();

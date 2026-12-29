@@ -84,7 +84,8 @@
             android:layout_height="wrap_content"
             android:minHeight="48dp"
             android:hint="@string/ngay_mua"
-            android:inputType="date" />
+            android:digits="0123456789-"
+            android:inputType="textNoSuggestions" />
         <EditText
             android:id="@+id/giaMua"
             android:layout_width="match_parent"
@@ -98,7 +99,8 @@
             android:layout_height="wrap_content"
             android:minHeight="48dp"
             android:hint="@string/bao_hanh"
-            android:inputType="date" />
+            android:digits="0123456789-"
+            android:inputType="textNoSuggestions" />
         <TextView
             android:id="@+id/nhanTrangThai"
             android:labelFor="@id/trangThai"

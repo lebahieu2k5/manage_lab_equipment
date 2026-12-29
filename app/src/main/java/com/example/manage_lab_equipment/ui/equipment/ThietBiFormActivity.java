@@ -1,6 +1,5 @@
 package com.example.manage_lab_equipment.ui.equipment;
 
-import android.database.sqlite.SQLiteConstraintException;
 import android.database.sqlite.SQLiteException;
 import android.os.Bundle;
 import android.widget.ArrayAdapter;
@@ -35,18 +34,24 @@ public class ThietBiFormActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        if (!coQuyenGhi()) {
-            finish();
-            return;
+        try {
+            if (!coQuyenGhi()) {
+                baoLoiVaDong(R.string.khong_co_quyen_ghi_thiet_bi);
+                return;
+            }
+            taiBieuMau();
+        } catch (SQLiteException e) {
+            baoLoiVaDong(R.string.loi_tai_du_lieu);
         }
+    }
 
+    private void taiBieuMau() {
         dangSua = getIntent().hasExtra(ThietBiDetailActivity.EXTRA_THIET_BI_ID);
         id = getIntent().getLongExtra(ThietBiDetailActivity.EXTRA_THIET_BI_ID, -1);
         ThietBiDao dao = new ThietBiDao(DatabaseHelper.getInstance(this));
         ThietBi thietBi = dangSua ? dao.timTheoId(id) : null;
         if (dangSua && thietBi == null) {
-            Toast.makeText(this, R.string.khong_tim_thay, Toast.LENGTH_SHORT).show();
-            finish();
+            baoLoiVaDong(R.string.khong_tim_thay);
             return;
         }
 
@@ -82,9 +87,18 @@ public class ThietBiFormActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        if (binding != null && !coQuyenGhi()) {
-            finish();
+        try {
+            if (binding != null && !isFinishing() && !coQuyenGhi()) {
+                baoLoiVaDong(R.string.khong_co_quyen_ghi_thiet_bi);
+            }
+        } catch (SQLiteException e) {
+            Toast.makeText(this, R.string.loi_tai_du_lieu, Toast.LENGTH_LONG).show();
         }
+    }
+
+    private void baoLoiVaDong(int thongBao) {
+        Toast.makeText(this, thongBao, Toast.LENGTH_LONG).show();
+        finish();
     }
 
     private boolean coQuyenGhi() {
@@ -127,14 +141,17 @@ public class ThietBiFormActivity extends AppCompatActivity {
     }
 
     private void luu() {
+        if (isFinishing()) {
+            return;
+        }
         String ma = giaTri(binding.ma);
         String ten = giaTri(binding.ten);
         if (ma.isEmpty()) {
-            binding.ma.setError(getString(R.string.bat_buoc));
+            baoLoiNhap(binding.ma, R.string.bat_buoc);
             return;
         }
         if (ten.isEmpty()) {
-            binding.ten.setError(getString(R.string.bat_buoc));
+            baoLoiNhap(binding.ten, R.string.bat_buoc);
             return;
         }
         int soLuong;
@@ -144,7 +161,7 @@ public class ThietBiFormActivity extends AppCompatActivity {
                 throw new NumberFormatException();
             }
         } catch (NumberFormatException e) {
-            binding.soLuong.setError(getString(R.string.so_nguyen_khong_am));
+            baoLoiNhap(binding.soLuong, R.string.so_nguyen_khong_am);
             return;
         }
 
@@ -157,7 +174,7 @@ public class ThietBiFormActivity extends AppCompatActivity {
                     throw new NumberFormatException();
                 }
             } catch (NumberFormatException e) {
-                binding.giaMua.setError(getString(R.string.so_nguyen_khong_am));
+                baoLoiNhap(binding.giaMua, R.string.so_nguyen_khong_am);
                 return;
             }
         }
@@ -174,18 +191,22 @@ public class ThietBiFormActivity extends AppCompatActivity {
             Toast.makeText(this, R.string.can_danh_muc_va_phong, Toast.LENGTH_LONG).show();
             return;
         }
+        int viTriTrangThai = binding.trangThai.getSelectedItemPosition();
+        if (viTriTrangThai < 0 || viTriTrangThai >= maTrangThai.length) {
+            Toast.makeText(this, R.string.can_chon_trang_thai, Toast.LENGTH_LONG).show();
+            return;
+        }
 
         try {
             ThietBiService service = new ThietBiService(this);
-            String trangThai = maTrangThai[binding.trangThai.getSelectedItemPosition()];
+            String trangThai = maTrangThai[viTriTrangThai];
             if (dangSua) {
                 ThietBiService.KetQuaSua ketQua = service.sua(id, ma, ten, danhMuc.id(), phong.id(),
                         giaTri(binding.donVi), soLuong, giaTri(binding.hang), giaTri(binding.model),
                         ngayMua.isEmpty() ? null : ngayMua, giaMua, baoHanh.isEmpty() ? null : baoHanh,
                         trangThai);
                 if (ketQua == ThietBiService.KetQuaSua.SO_LUONG_QUA_THAP) {
-                    binding.soLuong.setError(getString(R.string.so_luong_duoi_muc_dang_muon));
-                    binding.soLuong.requestFocus();
+                    baoLoiNhap(binding.soLuong, R.string.so_luong_duoi_muc_dang_muon);
                     return;
                 }
                 if (ketQua == ThietBiService.KetQuaSua.KHONG_TIM_THAY) {
@@ -198,30 +219,47 @@ public class ThietBiFormActivity extends AppCompatActivity {
                         trangThai);
             }
             finish();
-        } catch (SQLiteConstraintException e) {
-            if (e.getMessage() != null && e.getMessage().contains("thiet_bi.ma_thiet_bi")) {
-                binding.ma.setError(getString(R.string.ma_da_ton_tai));
-            } else {
-                Toast.makeText(this, R.string.loi_luu_du_lieu, Toast.LENGTH_LONG).show();
+        } catch (ThietBiService.LoiLuaChon e) {
+            switch (e.lyDo()) {
+                case TRUNG_MA -> baoLoiNhap(binding.ma, R.string.ma_da_ton_tai);
+                case DANH_MUC_KHONG_CON_DUNG -> Toast.makeText(this,
+                        R.string.danh_muc_khong_con_dung, Toast.LENGTH_LONG).show();
+                case PHONG_KHONG_CON_DUNG -> Toast.makeText(this,
+                        R.string.phong_khong_con_dung, Toast.LENGTH_LONG).show();
             }
-        } catch (SecurityException | SQLiteException e) {
+        } catch (SecurityException e) {
+            Toast.makeText(this, R.string.khong_co_quyen_ghi_thiet_bi, Toast.LENGTH_LONG).show();
+        } catch (SQLiteException e) {
             Toast.makeText(this, R.string.loi_luu_du_lieu, Toast.LENGTH_LONG).show();
         }
+    }
+
+    private void baoLoiNhap(EditText oNhap, int thongBao) {
+        oNhap.requestFocus();
+        oNhap.setError(getString(thongBao));
     }
 
     private boolean ngayHopLe(EditText oNhap, String giaTri, boolean laNgayMua) {
         if (giaTri.isEmpty()) {
             return true;
         }
+        if (giaTri.length() != 10) {
+            baoLoiNhap(oNhap, R.string.ngay_khong_hop_le);
+            return false;
+        }
         try {
             LocalDate ngay = LocalDate.parse(giaTri);
+            if (ngay.getYear() < 1) {
+                baoLoiNhap(oNhap, R.string.ngay_khong_hop_le);
+                return false;
+            }
             if (laNgayMua && ngay.isAfter(LocalDate.now())) {
-                oNhap.setError(getString(R.string.ngay_mua_tuong_lai));
+                baoLoiNhap(oNhap, R.string.ngay_mua_tuong_lai);
                 return false;
             }
             return true;
         } catch (DateTimeParseException e) {
-            oNhap.setError(getString(R.string.ngay_khong_hop_le));
+            baoLoiNhap(oNhap, R.string.ngay_khong_hop_le);
             return false;
         }
     }

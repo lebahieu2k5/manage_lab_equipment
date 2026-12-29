@@ -43,8 +43,10 @@
     <string name="xoa">Xóa</string>
     <string name="xoa_thiet_bi">Xóa thiết bị</string>
     <string name="xac_nhan_xoa">Xóa %1$s khỏi danh sách thiết bị?</string>
-    <string name="khong_the_xoa">Chỉ xóa được thiết bị còn trong danh sách và không có lượt mượn hoặc bảo trì đang diễn ra.</string>
+    <string name="khong_the_xoa">Không thể xóa khi thiết bị đang được mượn, đang bảo trì hoặc còn số lượng không khả dụng.</string>
     <string name="khong_tim_thay">Không tìm thấy thiết bị.</string>
+    <string name="khong_co_quyen_ghi_thiet_bi">Bạn cần đăng nhập bằng tài khoản có quyền quản lý thiết bị.</string>
+    <string name="loi_tai_du_lieu">Không thể tải dữ liệu. Vui lòng thử lại.</string>
     <string name="loi_luu_du_lieu">Không thể lưu thay đổi. Vui lòng thử lại.</string>
     <string name="chua_nhap">Chưa nhập</string>
     <string name="bat_buoc">Vui lòng nhập thông tin này.</string>
@@ -54,6 +56,9 @@
     <string name="ngay_mua_tuong_lai">Ngày mua không được sau ngày hôm nay.</string>
     <string name="ngay_khong_hop_le">Nhập ngày hợp lệ theo mẫu yyyy-MM-dd.</string>
     <string name="can_danh_muc_va_phong">Cần có danh mục và phòng lab đang hoạt động.</string>
+    <string name="danh_muc_khong_con_dung">Danh mục đã chọn không còn sử dụng được. Vui lòng chọn danh mục khác.</string>
+    <string name="phong_khong_con_dung">Phòng lab đã chọn không còn hoạt động. Vui lòng chọn phòng khác.</string>
+    <string name="can_chon_trang_thai">Vui lòng chọn trạng thái thiết bị.</string>
     <string name="san_sang">Sẵn sàng</string>
     <string name="dang_muon">Đang mượn</string>
     <string name="dang_bao_tri">Đang bảo trì</string>
