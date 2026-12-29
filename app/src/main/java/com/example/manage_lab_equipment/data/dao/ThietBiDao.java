@@ -81,6 +81,24 @@ public final class ThietBiDao {
         return db.insertOrThrow("thiet_bi", null, values);
     }
 
+    public boolean trungMa(SQLiteDatabase db, String ma) {
+        return DatabaseUtils.longForQuery(db, """
+                SELECT EXISTS(SELECT 1 FROM thiet_bi WHERE ma_thiet_bi = ?)
+                """, new String[]{ma}) != 0;
+    }
+
+    public boolean danhMucConDung(SQLiteDatabase db, long id) {
+        return DatabaseUtils.longForQuery(db, """
+                SELECT EXISTS(SELECT 1 FROM danh_muc_thiet_bi WHERE id = ? AND deleted_at IS NULL)
+                """, new String[]{Long.toString(id)}) != 0;
+    }
+
+    public boolean phongConDung(SQLiteDatabase db, long id) {
+        return DatabaseUtils.longForQuery(db, """
+                SELECT EXISTS(SELECT 1 FROM phong_lab WHERE id = ? AND deleted_at IS NULL AND dang_su_dung = 1)
+                """, new String[]{Long.toString(id)}) != 0;
+    }
+
     public boolean capNhat(SQLiteDatabase db, long id, ContentValues values) {
         return db.update("thiet_bi", values, "id = ? AND deleted_at IS NULL",
                 new String[]{Long.toString(id)}) == 1;

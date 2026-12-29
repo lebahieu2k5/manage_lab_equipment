@@ -1,6 +1,7 @@
 package com.example.manage_lab_equipment.ui.main;
 
 import android.content.Intent;
+import android.database.sqlite.SQLiteException;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -8,6 +9,7 @@ import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Spinner;
+import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -39,6 +41,15 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        try {
+            khoiTaoDanhSach();
+        } catch (SQLiteException e) {
+            baoLoiTaiDuLieu();
+            finish();
+        }
+    }
+
+    private void khoiTaoDanhSach() {
         auth = new AuthService(this);
         AuthService.TaiKhoan taiKhoan = auth.phienHienTai();
         if (taiKhoan == null || taiKhoan.doiMatKhau()) {
@@ -87,17 +98,26 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        if (binding == null) {
+        if (binding == null || isFinishing()) {
             return;
         }
-        AuthService.TaiKhoan taiKhoan = auth.phienHienTai();
-        if (taiKhoan == null || taiKhoan.doiMatKhau()) {
-            veDangNhap();
-            return;
+        try {
+            AuthService.TaiKhoan taiKhoan = auth.phienHienTai();
+            if (taiKhoan == null || taiKhoan.doiMatKhau()) {
+                veDangNhap();
+                return;
+            }
+            binding.them.setVisibility(taiKhoan.coQuyenGhi() ? View.VISIBLE : View.GONE);
+            danhSach = dao.danhSach();
+            locDanhSach();
+        } catch (SQLiteException e) {
+            binding.them.setVisibility(View.GONE);
+            baoLoiTaiDuLieu();
         }
-        binding.them.setVisibility(taiKhoan.coQuyenGhi() ? View.VISIBLE : View.GONE);
-        danhSach = dao.danhSach();
-        locDanhSach();
+    }
+
+    private void baoLoiTaiDuLieu() {
+        Toast.makeText(this, R.string.loi_tai_du_lieu, Toast.LENGTH_LONG).show();
     }
 
     private List<LuaChon> coMucTatCa(int nhan, List<LuaChon> luaChon) {

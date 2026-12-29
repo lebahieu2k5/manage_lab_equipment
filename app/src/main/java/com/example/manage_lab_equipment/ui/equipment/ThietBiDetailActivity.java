@@ -22,11 +22,13 @@ public class ThietBiDetailActivity extends AppCompatActivity {
 
     private long id;
     private ActivityThietBiDetailBinding binding;
+    private ThietBiDao dao;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         id = getIntent().getLongExtra(EXTRA_THIET_BI_ID, -1);
+        dao = new ThietBiDao(DatabaseHelper.getInstance(this));
         binding = ActivityThietBiDetailBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
         binding.quayLai.setOnClickListener(v -> finish());
@@ -40,16 +42,24 @@ public class ThietBiDetailActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        try {
+            taiChiTiet();
+        } catch (SQLiteException e) {
+            Toast.makeText(this, R.string.loi_tai_du_lieu, Toast.LENGTH_LONG).show();
+            finish();
+        }
+    }
+
+    private void taiChiTiet() {
         AuthService.TaiKhoan taiKhoan = new AuthService(this).phienHienTai();
         if (taiKhoan == null || taiKhoan.doiMatKhau()) {
             finish();
             return;
         }
 
-        ThietBi thietBi = new ThietBiDao(DatabaseHelper.getInstance(this)).timTheoId(id);
+        ThietBi thietBi = dao.timTheoId(id);
         if (thietBi == null) {
-            Toast.makeText(this, R.string.khong_tim_thay, Toast.LENGTH_SHORT).show();
-            finish();
+            baoKhongTimThay();
             return;
         }
         String giaMua = thietBi.giaMua() == null ? getString(R.string.chua_nhap)
@@ -75,14 +85,27 @@ public class ThietBiDetailActivity extends AppCompatActivity {
     }
 
     private void xoa() {
+        if (isFinishing()) {
+            return;
+        }
         try {
             if (new ThietBiService(this).xoa(id)) {
                 finish();
+            } else if (dao.timTheoId(id) == null) {
+                baoKhongTimThay();
             } else {
                 Toast.makeText(this, R.string.khong_the_xoa, Toast.LENGTH_LONG).show();
             }
-        } catch (SecurityException | SQLiteException e) {
+        } catch (SecurityException e) {
+            Toast.makeText(this, R.string.khong_co_quyen_ghi_thiet_bi, Toast.LENGTH_LONG).show();
+            finish();
+        } catch (SQLiteException e) {
             Toast.makeText(this, R.string.loi_luu_du_lieu, Toast.LENGTH_LONG).show();
         }
+    }
+
+    private void baoKhongTimThay() {
+        Toast.makeText(this, R.string.khong_tim_thay, Toast.LENGTH_SHORT).show();
+        finish();
     }
 }
